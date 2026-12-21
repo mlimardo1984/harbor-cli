@@ -25,6 +25,7 @@ import (
 	"github.com/goharbor/harbor-cli/cmd/harbor/root/jobservice"
 	"github.com/goharbor/harbor-cli/cmd/harbor/root/labels"
 	"github.com/goharbor/harbor-cli/cmd/harbor/root/ldap"
+	msrcmd "github.com/goharbor/harbor-cli/cmd/harbor/root/msr"
 	"github.com/goharbor/harbor-cli/cmd/harbor/root/project"
 	"github.com/goharbor/harbor-cli/cmd/harbor/root/quota"
 	"github.com/goharbor/harbor-cli/cmd/harbor/root/registry"
@@ -54,7 +55,7 @@ var (
 
 func RootCmd() *cobra.Command {
 	root := &cobra.Command{
-		Use:          "harbor",
+		Use:          "msr",
 		Short:        "Official Harbor CLI",
 		SilenceUsage: true,
 		Long:         "Official Harbor CLI",
@@ -91,7 +92,7 @@ harbor help
 
 	root.PersistentFlags().StringVarP(&output, "output-format", "o", "", "Output format. One of: json|yaml|csv")
 	root.PersistentFlags().StringVarP(&logFormat, "log-format", "l", "text", "Output format for logging. One of: json|text")
-	root.PersistentFlags().StringVarP(&cfgFile, "config", "c", "", "config file (default is $HOME/.config/harbor-cli/config.yaml)")
+	root.PersistentFlags().StringVarP(&cfgFile, "config", "c", "", "config file (default is $HOME/.config/msr/config.yaml)")
 	root.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false, "verbose output")
 
 	err := viper.BindPFlag("output-format", root.PersistentFlags().Lookup("output-format"))
@@ -229,6 +230,8 @@ harbor help
 	cmd = Logs()
 	cmd.GroupID = "utils"
 	root.AddCommand(cmd)
+
+	root.AddCommand(msrcmd.Commands()...) // MSR-only commands
 
 	return root
 }

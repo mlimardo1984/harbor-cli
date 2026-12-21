@@ -121,7 +121,7 @@ func GetDataPaths() (harborDataPath string, harborDataDir string) {
 		}
 		xdgDataHome = filepath.Join(home, ".local", "share")
 	}
-	harborDataDir = filepath.Join(xdgDataHome, "harbor-cli")
+	harborDataDir = filepath.Join(xdgDataHome, "msr")
 	harborDataPath = filepath.Join(harborDataDir, "data.yaml")
 	return
 }
@@ -158,7 +158,7 @@ func DetermineConfigPath(cfgFile string, userSpecifiedConfig bool) (string, erro
 		}
 		xdgConfigHome = filepath.Join(home, ".config")
 	}
-	harborConfigPath, err = filepath.Abs(filepath.Join(xdgConfigHome, "harbor-cli", "config.yaml"))
+	harborConfigPath, err = filepath.Abs(filepath.Join(xdgConfigHome, "msr", "config.yaml"))
 	if err != nil {
 		return "", fmt.Errorf("failed to resolve absolute path for default config file: %w", err)
 	}

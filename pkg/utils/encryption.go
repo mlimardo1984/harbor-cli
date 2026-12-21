@@ -161,7 +161,7 @@ func SetKeyringProvider(provider KeyringProvider) {
 	keyringProvider = provider
 }
 
-const KeyringService = "harbor-cli"
+const KeyringService = "msr"
 const KeyringUser = "harbor-cli-encryption-key"
 
 func GenerateEncryptionKey() error {
