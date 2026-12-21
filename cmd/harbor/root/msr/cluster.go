@@ -3,7 +3,6 @@
 package msr
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,10 +11,10 @@ import (
 	"github.com/spf13/cobra"
 	"go.yaml.in/yaml/v4"
 
-	msrapi "github.com/goharbor/harbor-cli/pkg/msr"
-	"github.com/goharbor/harbor-cli/pkg/msr/client/msr_license"
-	"github.com/goharbor/harbor-cli/pkg/msr/client/systeminfo"
-	"github.com/goharbor/harbor-cli/pkg/msr/models"
+	"github.com/goharbor/go-client/pkg/sdk/v2.0/client/msr_license"
+	"github.com/goharbor/go-client/pkg/sdk/v2.0/client/systeminfo"
+	"github.com/goharbor/go-client/pkg/sdk/v2.0/models"
+	"github.com/goharbor/harbor-cli/pkg/utils"
 )
 
 // Commands returns the MSR-only command groups.
@@ -44,13 +43,12 @@ func clusterInfoCommand() *cobra.Command {
 		Short: "Show the MSR version, Cluster ID and licence state",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			c, err := msrapi.NewClient()
+			ctx, c, err := utils.ContextWithClient()
 			if err != nil {
 				return err
 			}
-			ctx := context.Background()
 
-			si, err := c.Systeminfo.GetSystemInfo(systeminfo.NewGetSystemInfoParamsWithContext(ctx), nil)
+			si, err := c.Systeminfo.GetSystemInfo(ctx, &systeminfo.GetSystemInfoParams{})
 			if err != nil {
 				return fmt.Errorf("get system info: %w", err)
 			}
@@ -64,7 +62,7 @@ func clusterInfoCommand() *cobra.Command {
 				return fmt.Errorf("server reports no MSR Cluster ID (MSR 4.13.8 or newer is required)")
 			}
 
-			lic, err := c.MsrLicense.GetMsrLicense(msr_license.NewGetMsrLicenseParamsWithContext(ctx), nil)
+			lic, err := c.MsrLicense.GetMsrLicense(ctx, &msr_license.GetMsrLicenseParams{})
 			switch {
 			case err == nil:
 				info.License = licenseSummary(lic.Payload)

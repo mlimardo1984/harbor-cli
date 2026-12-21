@@ -196,7 +196,7 @@ func CreateTag(projectName, repoName, reference, tagName string) error {
 		ProjectName:    projectName,
 		RepositoryName: encodeRepoName(repoName),
 		Reference:      reference,
-		Tag: &models.Tag{
+		Tag: &models.NewTag{
 			Name: tagName,
 		},
 	})
