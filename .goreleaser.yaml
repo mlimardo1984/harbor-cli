@@ -1,17 +1,24 @@
 version: 2
-project_name: harbor-cli
+project_name: msr
 
 before:
   hooks:
     - go mod tidy
+    # Apache-2.0 notices for every dependency compiled into msr (MSRH-2341 licence check).
+    - rm -rf third_party_licenses
+    - go-licenses save ./cmd/harbor --save_path=third_party_licenses --ignore github.com/goharbor/harbor-cli
 
 builds:
   - main: ./cmd/harbor/main.go
+    binary: msr
     env:
       - CGO_ENABLED=0
     ldflags:
       - -w -s -X github.com/goharbor/harbor-cli/cmd/harbor/internal/version.GitCommit={{.FullCommit}}
-      - -X github.com/goharbor/harbor-cli/cmd/harbor/internal/version.Version={{.Tag}}
+      - -X github.com/goharbor/harbor-cli/cmd/harbor/internal/version.Version={{.Version}}
+      - -X github.com/goharbor/harbor-cli/cmd/harbor/internal/version.BuildTime={{.Date}}
+      - -X github.com/goharbor/harbor-cli/cmd/harbor/internal/version.GoVersion={{ envOrDefault "GOVERSION" "unknown" }}
+      - -X github.com/goharbor/harbor-cli/cmd/harbor/internal/version.ReleaseChannel={{ if .Prerelease }}prerelease{{ else }}stable{{ end }}
     goos:
       - linux
       - windows
@@ -31,17 +38,28 @@ archives:
     format_overrides:
       - goos: windows
         formats: ["zip"]
+    files:
+      - LICENSE
+      - README.md
+      - third_party_licenses/**/*
 
 nfpms:
-  - homepage: https://github.com/goharbor/harbor-cli/
-    maintainer: Harbor Community
+  - package_name: msr
+    vendor: Mirantis, Inc.
+    homepage: https://docs.mirantis.com/msr/
+    maintainer: Mirantis, Inc.
+    license: Apache-2.0
     description: |-
-      CLI for Harbor Container Registry
+      Command-line interface for Mirantis Secure Registry (MSR) 4
     formats:
       - rpm
       - deb
       - apk
-      - archlinux
+    contents:
+      - src: LICENSE
+        dst: /usr/share/doc/msr/LICENSE
+      - src: third_party_licenses
+        dst: /usr/share/doc/msr/third_party_licenses
 
 sboms:
   - artifacts: archive
@@ -53,29 +71,13 @@ snapshot:
   version_template: "{{ incpatch .Version }}-next"
 
 release:
-  name_template: "HarborCLI {{.Tag}}"
-  draft: true # Set to false to ensure that releases are published, not kept as drafts
-  prerelease: auto # Auto-detect prereleases based on tag
-  replace_existing_draft: true
+  name_template: "MSR CLI {{.Version}}"
+  draft: false
+  prerelease: auto # -tpN / -rcN tags are GitHub pre-releases
   replace_existing_artifacts: true
-  disable: false # Ensure release publishing is enabled
   github:
-    owner: goharbor # Your GitHub repository owner
-    name: harbor-cli # Your GitHub repository name
-
-# https://goreleaser.com/customization/homebrew_casks/
-homebrew_casks:
-  - name: harbor-cli # Name of the CLI, becomes harbor-cli.rb
-    description: "Harbor CLI for interacting with Harbor registry" # Formula description
-    homepage: "https://goharbor.io"
-    repository:
-      owner: goharbor # GitHub user/org who owns the tap repo
-      name: homebrew-tap # Tap repo name (i.e., goharbor/homebrew-tap)
-      branch: main
-    commit_author: # Who commits to the tap repo
-      name: goreleaserbot
-      email: bot@goreleaser.com
-    commit_msg_template: "Brew formula update for {{ .ProjectName }} version {{ .Tag }}"
+    owner: Mirantis
+    name: msr-cli
 
 changelog:
   use: github
